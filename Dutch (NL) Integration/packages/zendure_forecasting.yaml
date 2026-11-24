@@ -1692,7 +1692,9 @@ template:
   #   Elke dag om 23:58: zonproductie van vandaag (zon-teller) en de voorspelling die gisteren om
   #   23:58 voor vandaag gold ("Zon morgen sensor", zonder betrouwbaarheidscorrectie) optellen.
   #   Bij de eerste meting in een nieuwe maand wordt de vorige maand afgerond (attribuut afgerond);
-  #   een automatisering zet die waarde in het maandveld. State = verhouding deze maand (%).
+  #   een automatisering zet die waarde in het maandveld. State = verhouding deze maand (bv. 62%), of
+  #   'nog geen meting'. Nooit unknown: Home Assistant herstelt een trigger-sensor met state unknown na
+  #   een herstart zonder attributen, en dan begon de meting telkens opnieuw (tot 2026.11.10).
   # -------------------------------------------------------------------
   - trigger:
       - platform: time_pattern
@@ -1723,9 +1725,9 @@ template:
       - name: "Forecast Zon Maandmeting"
         unique_id: forecast_zon_maandmeting
         icon: mdi:calendar-month
-        unit_of_measurement: "%"
-        state: "{{ ((zm_w / zm_v * 100) | round(0)) if zm_v >= 1 else none }}"
+        state: "{{ (((zm_w / zm_v * 100) | round(0) | int) ~ '%') if zm_v >= 1 else 'nog geen meting' }}"
         attributes:
+          pct: "{{ ((zm_w / zm_v * 100) | round(0) | int) if zm_v >= 1 else none }}"
           maand: "{{ zm_maand }}"
           datum: "{{ now().strftime('%Y-%m-%d') }}"
           werkelijk_kwh: "{{ zm_w }}"

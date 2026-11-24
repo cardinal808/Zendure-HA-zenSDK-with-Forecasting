@@ -4,6 +4,9 @@ Versies volgen `jaar.maand.volgnummer`; het volgnummer begint elke maand bij 1. 
 
 ## Volgende versie (nog niet uitgebracht)
 
+**Betrouwbaarheid per maand: meting begon na elke herstart opnieuw**
+- `sensor.forecast_zon_maandmeting` stond op *unknown* zolang er nog geen hele dag gemeten was. Home Assistant herstelt een trigger-sensor met state *unknown* na een herstart **zonder** attributen; daarmee was de tellerstand en de voorspelling van gisteren weg en begon de meting de volgende avond opnieuw. Wie vaker dan om de dag herstart, kreeg nooit een meting (gezien in de exports van 17-11 t/m 24-11). Nu is de state nooit *unknown*: `62%` of *nog geen meting*, met de waarde als getal in attribuut `pct`.
+
 **Diagnose-export en tests** (na de fout in 2026.11.9)
 - **Export:** bij de ingevulde Nord Pool-sensor staat nu `raw_voorbeeld`: het aantal regels van `raw_today` en `raw_tomorrow`, de eerste en laatste regel, en of `start` tekst of een datetime is. De lijsten zelf zijn te groot voor de export; zo is toch te zien in welke vorm de integratie ze levert.
 - `tools/planner_sim.py` bouwt de lijsten van de Nord Pool-sensor op uit Gielz' sensor in die vorm (datetime bij de HACS-integratie), zodat de simulatie dezelfde invoer krijgt als Home Assistant. `float(none)` en `int(none)` geven nu `none` bij ongeldige invoer, zoals in Home Assistant.

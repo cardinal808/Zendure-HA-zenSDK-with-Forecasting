@@ -1691,7 +1691,9 @@ template:
   #   Every day at 23:58: today's solar production (solar counter) and the forecast that applied for
   #   today yesterday at 23:58 ("Solar tomorrow sensor", without reliability correction) are added up.
   #   At the first measurement in a new month the previous month is finalised (attribute finalised);
-  #   an automation puts that value in the month field. State = ratio this month (%).
+  #   an automation puts that value in the month field. State = ratio this month (e.g. 62%), or
+  #   'no measurement yet'. Never unknown: Home Assistant restores a trigger sensor with state unknown
+  #   without attributes after a restart, and the measurement then started over (up to 2026.11.10).
   # -------------------------------------------------------------------
   - trigger:
       - platform: time_pattern
@@ -1722,9 +1724,9 @@ template:
       - name: "Forecast Solar Month Measurement"
         unique_id: forecast_solar_month_measurement
         icon: mdi:calendar-month
-        unit_of_measurement: "%"
-        state: "{{ ((sm_a / sm_f * 100) | round(0)) if sm_f >= 1 else none }}"
+        state: "{{ (((sm_a / sm_f * 100) | round(0) | int) ~ '%') if sm_f >= 1 else 'no measurement yet' }}"
         attributes:
+          pct: "{{ ((sm_a / sm_f * 100) | round(0) | int) if sm_f >= 1 else none }}"
           month: "{{ sm_month }}"
           date: "{{ now().strftime('%Y-%m-%d') }}"
           actual_kwh: "{{ sm_a }}"

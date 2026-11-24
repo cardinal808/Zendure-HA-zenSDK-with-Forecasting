@@ -4,6 +4,9 @@ Versions follow `year.month.sequence`; the sequence restarts at 1 every month. E
 
 ## Next version (not released yet)
 
+**Reliability per month: measurement restarted after every restart**
+- `sensor.forecast_solar_month_measurement` was *unknown* as long as no full day had been measured. Home Assistant restores a trigger sensor with state *unknown* after a restart **without** its attributes; the counter reading and yesterday's forecast were then gone and the measurement started over the next evening. Anyone restarting more often than every other day never got a measurement. Now the state is never *unknown*: `62%` or *no measurement yet*, with the number in attribute `pct`.
+
 **Diagnostics export and tests** (after the bug in 2026.11.9)
 - **Export:** the Nord Pool sensor you filled in now has `raw_sample`: the number of rows of `raw_today` and `raw_tomorrow`, the first and last row, and whether `start` is text or a datetime. The lists themselves are too large for the export; this still shows in which shape the integration provides them.
 - `tools/planner_sim.py` rebuilds the Nord Pool sensor's lists from Gielz's sensor in that shape (datetime with the HACS integration), so the simulation gets the same input as Home Assistant. `float(none)` and `int(none)` now return `none` on invalid input, as in Home Assistant.
